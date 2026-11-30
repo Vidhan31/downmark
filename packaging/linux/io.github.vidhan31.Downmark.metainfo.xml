@@ -16,11 +16,10 @@
     <ul>
       <li>All standard Markdown features</li>
       <li>GitHub alerts, Mermaid diagrams, and LaTeX math typeset offline</li>
-      <li>Several Light and dark themes</li>
-      <li>Agent workflow hub on the home tab that indexes skills, rules, and Markdown docs across tracked workspaces and global directories for Google Antigravity, Claude Code, OpenAI Codex, Cursor, OpenCode, Windsurf, GitHub Copilot, Amp, Devin, and Kiro, with project filtering.</li>
-      <li>Glance mode for distraction-free view </li>
+      <li>Several light and dark themes</li>
+      <li>Agent workflow hub on the home tab indexing project and global skills, rules, and Markdown docs with project filtering</li>
+      <li>Glance mode for distraction-free reading</li>
       <li>Syntax highlighting for 28 languages with code block copy buttons</li>
-      <li></li>
     </ul>
   </description>
   <launchable type="desktop-id">io.github.vidhan31.Downmark.desktop</launchable>

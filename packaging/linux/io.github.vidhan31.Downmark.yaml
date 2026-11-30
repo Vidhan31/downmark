@@ -34,6 +34,7 @@ modules:
       - install -Dm0644 packaging/linux/io.github.vidhan31.Downmark.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm0644 packaging/linux/icons/hicolor/scalable/apps/io.github.vidhan31.Downmark.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
       - for s in 16 24 32 48 64 128 256 512; do install -Dm0644 packaging/linux/icons/hicolor/${s}x${s}/apps/io.github.vidhan31.Downmark.png ${FLATPAK_DEST}/share/icons/hicolor/${s}x${s}/apps/${FLATPAK_ID}.png; done
+      - install -Dm0644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/LICENSE
     sources:
       - type: dir
         path: ../../
