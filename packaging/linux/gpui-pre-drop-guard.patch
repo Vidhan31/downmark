@@ -1,0 +1,73 @@
+--- a/src/app.rs	2026-12-01 02:14:44.125581432 +0530
++++ b/src/app.rs	2026-12-01 02:14:44.139448028 +0530
+@@ -4,7 +4,7 @@
+     cell::{Cell, Ref, RefCell, RefMut},
+     ffi::OsString,
+     marker::PhantomData,
+-    mem::{self, DropGuard},
++    mem,
+     ops::{Deref, DerefMut},
+     path::{Path, PathBuf},
+     rc::{Rc, Weak},
+@@ -3791,7 +3791,7 @@
+
+ /// A mutable reference to an entity owned by GPUI
+ pub struct GpuiBorrow<'a, T> {
+-    guard: DropGuard<(Lease<T>, &'a mut App), fn((Lease<T>, &'a mut App))>,
++    inner: Option<(Lease<T>, &'a mut App)>,
+ }
+
+ impl<'a, T: 'static> GpuiBorrow<'a, T> {
+@@ -3799,24 +3799,30 @@
+         app.start_update();
+         let lease = app.entities.lease(&inner);
+         Self {
+-            guard: DropGuard::new((lease, app), |(lease, app)| {
+-                app.notify(lease.id);
+-                app.entities.end_lease(lease);
+-                app.finish_update();
+-            }),
++            inner: Some((lease, app)),
++        }
++    }
++}
++
++impl<'a, T> Drop for GpuiBorrow<'a, T> {
++    fn drop(&mut self) {
++        if let Some((lease, app)) = self.inner.take() {
++            app.notify(lease.id);
++            app.entities.end_lease(lease);
++            app.finish_update();
+         }
+     }
+ }
+
+ impl<'a, T: 'static> std::borrow::Borrow<T> for GpuiBorrow<'a, T> {
+     fn borrow(&self) -> &T {
+-        &self.guard.0
++        &self.inner.as_ref().expect("GpuiBorrow already dropped").0
+     }
+ }
+
+ impl<'a, T: 'static> std::borrow::BorrowMut<T> for GpuiBorrow<'a, T> {
+     fn borrow_mut(&mut self) -> &mut T {
+-        &mut self.guard.0
++        &mut self.inner.as_mut().expect("GpuiBorrow already dropped").0
+     }
+ }
+
+@@ -3824,13 +3830,13 @@
+     type Target = T;
+
+     fn deref(&self) -> &Self::Target {
+-        &self.guard.0
++        &self.inner.as_ref().expect("GpuiBorrow already dropped").0
+     }
+ }
+
+ impl<'a, T: 'static> std::ops::DerefMut for GpuiBorrow<'a, T> {
+     fn deref_mut(&mut self) -> &mut T {
+-        &mut self.guard.0
++        &mut self.inner.as_mut().expect("GpuiBorrow already dropped").0
+     }
+ }

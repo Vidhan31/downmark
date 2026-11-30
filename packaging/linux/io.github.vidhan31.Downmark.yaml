@@ -27,6 +27,8 @@ modules:
     buildsystem: simple
     build-commands:
       - mkdir -p .cargo && { printf '\n'; cat cargo/config; } >> .cargo/config.toml
+      - patch -d cargo/vendor/gpui-pre-0.3.15 -p1 < packaging/linux/gpui-pre-drop-guard.patch
+      - patch -d cargo/vendor/gpui-pre-linux-0.3.15 -p1 < packaging/linux/gpui-pre-linux-trim-prefix.patch
       - cargo --offline fetch --manifest-path Cargo.toml --verbose
       - cargo build --offline --release
       - install -Dm0755 target/release/downmark ${FLATPAK_DEST}/bin/downmark
