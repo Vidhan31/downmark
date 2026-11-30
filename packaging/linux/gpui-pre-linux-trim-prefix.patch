@@ -1,0 +1,11 @@
+--- a/src/linux/platform.rs	2026-12-01 02:19:03.424870321 +0530
++++ b/src/linux/platform.rs	2026-12-01 02:19:03.516871133 +0530
+@@ -1689,7 +1689,8 @@
+
+     fn read_sysfs_hex_id(path: &str) -> Option<u32> {
+         let content = std::fs::read_to_string(path).ok()?;
+-        let trimmed = content.trim().trim_prefix("0x");
++        let trimmed = content.trim();
++        let trimmed = trimmed.strip_prefix("0x").unwrap_or(trimmed);
+         u32::from_str_radix(trimmed, 16).ok()
+     }

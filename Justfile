@@ -44,8 +44,8 @@ lint-infra:
 
 # Validate Linux desktop and AppStream metadata
 validate-linux:
-    desktop-file-validate packaging/linux/io.github.Vidhan31.Downmark.desktop
-    appstreamcli validate --no-net --pedantic packaging/linux/io.github.Vidhan31.Downmark.metainfo.xml
+    desktop-file-validate packaging/linux/io.github.vidhan31.Downmark.desktop
+    appstreamcli validate --no-net --pedantic packaging/linux/io.github.vidhan31.Downmark.metainfo.xml
 
 # Regenerate offline Cargo sources for Flatpak builds
 flatpak-sources:

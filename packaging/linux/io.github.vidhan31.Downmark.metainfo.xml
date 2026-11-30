@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Vidhan Raut -->
+<component type="desktop-application">
+  <id>io.github.vidhan31.Downmark</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>Downmark</name>
+  <summary>Write and preview Markdown</summary>
+  <developer id="io.github.vidhan31">
+    <name>Vidhan Raut</name>
+  </developer>
+  <description>
+    <p>
+      Downmark is a fast, native Markdown editor and previewer. No webviews, no Electron.
+    </p>
+    <ul>
+      <li>All standard Markdown features</li>
+      <li>GitHub alerts, Mermaid diagrams, and LaTeX math typeset offline</li>
+      <li>Several light and dark themes</li>
+      <li>Agent workflow hub on the home tab indexing project and global skills, rules, and Markdown docs with project filtering</li>
+      <li>Glance mode for distraction-free reading</li>
+      <li>Syntax highlighting for 28 languages with code block copy buttons</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.vidhan31.Downmark.desktop</launchable>
+  <provides>
+    <binary>downmark</binary>
+    <mediatype>text/markdown</mediatype>
+  </provides>
+  <url type="homepage">https://downmark.vidhan.tech</url>
+  <url type="vcs-browser">https://github.com/Vidhan31/downmark</url>
+  <url type="bugtracker">https://github.com/Vidhan31/downmark/issues</url>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
+  <branding>
+    <color type="primary" scheme_preference="light">#d2cdfc</color>
+    <color type="primary" scheme_preference="dark">#2b2466</color>
+  </branding>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </recommends>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Home hub indexing project skills and docs</caption>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/homepage.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Fenced code blocks with syntax highlighting</caption>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/code-blocks.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>GitHub-flavored alert callouts in preview mode</caption>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/gfm-alerts.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings dialog for writing, typography, and links</caption>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.4.0" date="2026-11-28">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.4.0</url>
+      <description>
+        <p>Added the Home workflow hub and skill catalog with project filtering, native filesystem watching, Find bar options (case-sensitive, whole-word, and regex), and a copy-path shortcut.</p>
+      </description>
+    </release>
+    <release version="1.3.0" date="2026-11-16">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.3.0</url>
+      <description>
+        <p>Added interactive task list checkboxes, scrollbar search match markers, native link tooltips, reference link resolution, and improved grapheme cursor handling.</p>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-11-05">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.2.1</url>
+      <description>
+        <p>Fixed unintended text selection when dragging the window by its title bar into the document view.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-11-04">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.2.0</url>
+      <description>
+        <p>Added command-line layout, line, and heading options, single-instance window reuse across launches, and a menu action to install the terminal command.</p>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-11-02">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.1.0</url>
+      <description>
+        <p>Added distraction-free Glance mode, table Markdown copy and expanded modal overlay, horizontal table scrolling, and quick layout switching.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-10-28">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.0.0</url>
+      <description>
+        <p>Initial release of Downmark with side-by-side Markdown editing and preview, syntax highlighting, tables, LaTeX math, Mermaid diagrams, and bundled themes.</p>
+      </description>
+    </release>
+  </releases>
+</component>

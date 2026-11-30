@@ -4,7 +4,7 @@ Downmark is a fast, native Markdown viewer and editor built with GPUI for Linux,
 
 Set it as your default Markdown app and open `.md` files with no extra setup. If you work with AI coding agents, the home tab also indexes your project and global skills, rules, and instruction files in one place.
 
-![Downmark preview](assets/screenshots/downmark-preview.png)
+![Downmark Home tab](assets/screenshots/homepage.png)
 
 ## Features
 
@@ -24,17 +24,13 @@ Set it as your default Markdown app and open `.md` files with no extra setup. If
 
 ## Screenshots
 
-| Home project docs | Home skill catalog |
+| Home tab | Fenced code blocks |
 | --- | --- |
-| ![Home tab showing project docs](assets/screenshots/home-project-docs.png) | ![Home tab showing agent skill catalog](assets/screenshots/home-skills.png) |
+| ![Home tab showing project skills and package documents](assets/screenshots/homepage.png) | ![Fenced code blocks with syntax highlighting](assets/screenshots/code-blocks.png) |
 
-| Diagram viewer | Math and tables |
+| GitHub alerts | Settings |
 | --- | --- |
-| ![Mermaid diagram viewer](assets/screenshots/diagram-viewer.png) | ![Math expressions and tables](assets/screenshots/math-and-tables.png) |
-
-| Table overlay | Charts and diagrams |
-| --- | --- |
-| ![Table modal overlay](assets/screenshots/table-overlay.png) | ![Rendered charts](assets/screenshots/charts-diagrams.png) |
+| ![GitHub-flavored alert callouts in preview mode](assets/screenshots/gfm-alerts.png) | ![Settings dialog for writing, typography, and links](assets/screenshots/settings.png) |
 
 ## Command-line usage
 
