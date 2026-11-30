@@ -1,0 +1,40 @@
+app-id: io.github.vidhan31.Downmark
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: downmark
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # for fetching remote images
+  - --share=network
+  # for resolving global skills and rules, relative images, and workspace folder paths
+  - --filesystem=home
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/downmark/cargo
+    CARGO_NET_OFFLINE: "true"
+
+modules:
+  - name: downmark
+    buildsystem: simple
+    build-commands:
+      - mkdir -p .cargo && { printf '\n'; cat cargo/config; } >> .cargo/config.toml
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo build --offline --release
+      - install -Dm0755 target/release/downmark ${FLATPAK_DEST}/bin/downmark
+      - install -Dm0644 packaging/linux/io.github.vidhan31.Downmark.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm0644 packaging/linux/io.github.vidhan31.Downmark.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm0644 packaging/linux/icons/hicolor/scalable/apps/io.github.vidhan31.Downmark.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm0644 packaging/linux/icons/hicolor/${s}x${s}/apps/io.github.vidhan31.Downmark.png ${FLATPAK_DEST}/share/icons/hicolor/${s}x${s}/apps/${FLATPAK_ID}.png; done
+    sources:
+      - type: dir
+        path: ../../
+      - cargo-sources.json

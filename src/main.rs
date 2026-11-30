@@ -311,7 +311,7 @@ fn open_window(
         window_bounds: Some(window_bounds),
         window_min_size: Some(size(px(560.), px(360.))),
         kind: WindowKind::Normal,
-        app_id: Some("io.github.Vidhan31.Downmark".into()),
+        app_id: Some("io.github.vidhan31.Downmark".into()),
         #[cfg(target_os = "linux")]
         window_background: gpui_kit::WindowBackgroundAppearance::Opaque,
         #[cfg(target_os = "linux")]

@@ -335,8 +335,11 @@ impl DefaultAppRow {
 impl RenderOnce for DefaultAppRow {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_default = self.status == default_app::Status::Default;
+        let is_flatpak = default_app::is_flatpak();
         let description = if is_default {
             "Markdown files you open from your desktop open in Downmark."
+        } else if is_flatpak {
+            "Choose Downmark for Markdown files in your system settings."
         } else if default_app::CHOSEN_IN_SYSTEM_SETTINGS {
             "Choose Downmark for Markdown files in Windows Settings."
         } else {
@@ -349,6 +352,12 @@ impl RenderOnce for DefaultAppRow {
                 .text_color(cx.theme().muted_foreground)
                 .child(Icon::new(IconName::Check).small())
                 .child("Default")
+                .into_any_element()
+        } else if is_flatpak {
+            div()
+                .text_sm()
+                .text_color(cx.theme().muted_foreground)
+                .child("System settings")
                 .into_any_element()
         } else {
             let label = if default_app::CHOSEN_IN_SYSTEM_SETTINGS {

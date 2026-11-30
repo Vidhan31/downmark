@@ -41,8 +41,8 @@ jobs:
           sudo apt-get install -y desktop-file-utils appstream jq
       - name: Validate desktop entry and AppStream metainfo
         run: |
-          desktop-file-validate packaging/linux/io.github.Vidhan31.Downmark.desktop
-          appstreamcli validate --no-net --pedantic packaging/linux/io.github.Vidhan31.Downmark.metainfo.xml
+          desktop-file-validate packaging/linux/io.github.vidhan31.Downmark.desktop
+          appstreamcli validate --no-net --pedantic packaging/linux/io.github.vidhan31.Downmark.metainfo.xml
       - name: Validate cargo-sources.json syntax
         run: jq empty packaging/linux/cargo-sources.json
 
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
       options: --privileged
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,7 +69,7 @@ jobs:
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
         with:
           bundle: downmark-x86_64.flatpak
-          manifest-path: packaging/linux/io.github.Vidhan31.Downmark.yaml
+          manifest-path: packaging/linux/io.github.vidhan31.Downmark.yaml
           cache: true
           upload-artifact: true
           artifact-name: downmark-x86_64-flatpak
