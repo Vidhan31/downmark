@@ -129,11 +129,11 @@ merman = { version = "0.9.2", default-features = false, features = ["all-diagram
 # Files the system asks Downmark to open arrive on another thread.
 futures = "0.3"
 # Native filesystem watching for open documents and workspace folders.
-notify = "8.2"
+notify = "9.0"
 url = "2"
 # The SVG renderer GPUI draws with: the diagram viewer draws the part of a
 # zoomed diagram in view with it, so it stays sharp.
-resvg = { version = "0.50", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
+resvg = { version = "0.51", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
 fontdb = "0.24"
 # Math rendering, all pure Rust: LaTeX is translated to Typst math, laid out
 # by the Typst compiler with its bundled math fonts, and drawn as SVG.
@@ -152,8 +152,8 @@ core-foundation = "0.10"
 core-foundation-sys = "0.8"
 
 [target.'cfg(windows)'.dependencies]
-windows-registry = "0.100"
-windows-sys = { version = "0.61", features = [
+windows-registry = "0.101"
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
     "Win32_System_Pipes",
