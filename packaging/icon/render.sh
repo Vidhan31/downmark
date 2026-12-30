@@ -7,7 +7,7 @@
 #   png/                         downmark-<size>.png, 16…1024
 #   ../macos/Downmark.iconset/   input for `iconutil -c icns` (done in CI)
 #   ../windows/downmark.ico      embedded in downmark.exe by build.rs
-#   ../linux/icons/hicolor/      installed as io.github.Vidhan31.Downmark
+#   ../linux/icons/hicolor/      installed as io.github.vidhan31.Downmark
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,9 +64,9 @@ for size in 16 24 32 48 64 128 256; do ico_inputs+=("$here/png/downmark-$size.pn
 hicolor="$packaging/linux/icons/hicolor"
 for size in 16 24 32 48 64 128 256 512; do
   mkdir -p "$hicolor/${size}x${size}/apps"
-  cp "$here/png/downmark-$size.png" "$hicolor/${size}x${size}/apps/io.github.Vidhan31.Downmark.png"
+  cp "$here/png/downmark-$size.png" "$hicolor/${size}x${size}/apps/io.github.vidhan31.Downmark.png"
 done
 mkdir -p "$hicolor/scalable/apps"
-cp "$big" "$hicolor/scalable/apps/io.github.Vidhan31.Downmark.svg"
+cp "$big" "$hicolor/scalable/apps/io.github.vidhan31.Downmark.svg"
 
 echo "Icons written under $packaging"

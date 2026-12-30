@@ -63,6 +63,12 @@ pub(crate) fn make_default(cx: &mut App) -> Result<Outcome, String> {
     Ok(outcome)
 }
 
+/// Returns `true` when running inside a Flatpak sandbox.
+#[must_use]
+pub(crate) fn is_flatpak() -> bool {
+    std::env::var_os("FLATPAK_ID").is_some()
+}
+
 /// Whether this platform needs an explicit shell command installation action in the UI.
 ///
 /// On Windows, the command-line alias is already registered automatically via MSIX
@@ -73,7 +79,7 @@ pub(crate) fn can_install_shell_command() -> bool {
     if cfg!(windows) {
         return false;
     }
-    if std::env::var_os("FLATPAK_ID").is_none()
+    if !is_flatpak()
         && let Ok(exe) = std::env::current_exe()
         && (exe.starts_with("/usr/bin") || exe.starts_with("/usr/local/bin"))
     {
@@ -358,7 +364,7 @@ mod platform {
 
     use super::{MIME_TYPES, Outcome, desktop_entry, mimeapps};
 
-    const DESKTOP_ID: &str = "io.github.Vidhan31.Downmark.desktop";
+    const DESKTOP_ID: &str = "io.github.vidhan31.Downmark.desktop";
     const ICON: &[u8] = include_bytes!("../packaging/icon/downmark.svg");
 
     fn home() -> Option<PathBuf> {
@@ -427,11 +433,12 @@ mod platform {
         files
     }
 
-    #[expect(
-        clippy::unnecessary_wraps,
-        reason = "matches platform-agnostic signature returning Option<bool>"
-    )]
-    pub(crate) fn is_default() -> Option<bool> {
+    pub(super) fn is_default_with_flatpak_id(flatpak_id: Option<&std::ffi::OsStr>) -> Option<bool> {
+        if flatpak_id.is_some() {
+            // Inside Flatpak, XDG_CONFIG_HOME is sandboxed under ~/.var/app,
+            // so host mimeapps.list cannot be inspected reliably.
+            return None;
+        }
         for file in mimeapps_files() {
             let Ok(text) = std::fs::read_to_string(&file) else {
                 continue;
@@ -442,6 +449,10 @@ mod platform {
             }
         }
         Some(false)
+    }
+
+    pub(crate) fn is_default() -> Option<bool> {
+        is_default_with_flatpak_id(std::env::var_os("FLATPAK_ID").as_deref())
     }
 
     /// The command that starts this copy of Downmark.
@@ -460,7 +471,7 @@ mod platform {
         )?;
         if let Some(icons) = data_home().map(|dir| dir.join("icons/hicolor/scalable/apps")) {
             std::fs::create_dir_all(&icons)?;
-            std::fs::write(icons.join("io.github.Vidhan31.Downmark.svg"), ICON)?;
+            std::fs::write(icons.join("io.github.vidhan31.Downmark.svg"), ICON)?;
         }
         // Refresh the MIME cache where the tool exists; desktops also
         // rescan on their own.
@@ -472,7 +483,15 @@ mod platform {
         Ok(())
     }
 
-    pub(crate) fn make_default(_: &mut gpui_kit::App) -> Result<Outcome, String> {
+    pub(super) fn make_default_with_flatpak_id(
+        flatpak_id: Option<&std::ffi::OsStr>,
+    ) -> Result<Outcome, String> {
+        if flatpak_id.is_some() {
+            return Err(
+                "Set Downmark as the default for Markdown files in your system settings."
+                    .to_string(),
+            );
+        }
         let applications = data_home()
             .map(|dir| dir.join("applications"))
             .ok_or("Couldn’t find your home folder.")?;
@@ -494,6 +513,10 @@ mod platform {
         std::fs::write(&file, text)
             .map_err(|err| format!("Couldn’t save {}: {err}", file.display()))?;
         Ok(Outcome::Done)
+    }
+
+    pub(crate) fn make_default(_: &mut gpui_kit::App) -> Result<Outcome, String> {
+        make_default_with_flatpak_id(std::env::var_os("FLATPAK_ID").as_deref())
     }
 }
 
@@ -538,11 +561,11 @@ fn desktop_entry(exe: &str) -> String {
          Comment=Write and preview Markdown\n\
          Keywords=markdown;md;editor;preview;text;\n\
          Exec={quoted} %F\n\
-         Icon=io.github.Vidhan31.Downmark\n\
+         Icon=io.github.vidhan31.Downmark\n\
          Terminal=false\n\
          Categories=Utility;TextEditor;\n\
          MimeType={};\n\
-         StartupWMClass=io.github.Vidhan31.Downmark\n",
+         StartupWMClass=io.github.vidhan31.Downmark\n",
         MIME_TYPES.join(";")
     )
 }
@@ -657,7 +680,17 @@ mod tests {
     fn quotes_the_executable_in_desktop_entries() {
         let entry = desktop_entry("/home/me/Apps/Downmark $1 \"x\" 100%");
         assert!(entry.contains("Exec=\"/home/me/Apps/Downmark \\\\$1 \\\\\"x\\\\\" 100%%\" %F\n"));
+        assert!(entry.contains("Icon=io.github.vidhan31.Downmark\n"));
+        assert!(entry.contains("StartupWMClass=io.github.vidhan31.Downmark\n"));
         assert!(entry.contains("MimeType=text/markdown;text/x-markdown;\n"));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn flatpak_reports_unknown_and_defers_default_app_to_system_settings() {
+        let id = std::ffi::OsStr::new("io.github.vidhan31.Downmark");
+        assert_eq!(platform::is_default_with_flatpak_id(Some(id)), None);
+        assert!(platform::make_default_with_flatpak_id(Some(id)).is_err());
     }
 
     #[test]

@@ -167,8 +167,8 @@ jobs:
           Invoke-ScriptAnalyzer -Path packaging/windows -Recurse -Severity Error -EnableExit
       - name: Validate Linux desktop and AppStream metadata
         run: |
-          desktop-file-validate packaging/linux/io.github.Vidhan31.Downmark.desktop
-          appstreamcli validate --no-net --pedantic packaging/linux/io.github.Vidhan31.Downmark.metainfo.xml
+          desktop-file-validate packaging/linux/io.github.vidhan31.Downmark.desktop
+          appstreamcli validate --no-net --pedantic packaging/linux/io.github.vidhan31.Downmark.metainfo.xml
 
   audit:
     name: Security & Policy Audit (cargo-deny, cargo-machete)
