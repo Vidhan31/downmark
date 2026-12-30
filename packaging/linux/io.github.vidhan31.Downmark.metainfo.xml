@@ -48,23 +48,29 @@
   <screenshots>
     <screenshot type="default">
       <caption>Home hub indexing project skills and docs</caption>
-      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/homepage.png</image>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.1/assets/screenshots/homepage.png</image>
     </screenshot>
     <screenshot>
       <caption>Fenced code blocks with syntax highlighting</caption>
-      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/code-blocks.png</image>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.1/assets/screenshots/code-blocks.png</image>
     </screenshot>
     <screenshot>
       <caption>GitHub-flavored alert callouts in preview mode</caption>
-      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/gfm-alerts.png</image>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.1/assets/screenshots/gfm-alerts.png</image>
     </screenshot>
     <screenshot>
       <caption>Settings dialog for writing, typography, and links</caption>
-      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.0/assets/screenshots/settings.png</image>
+      <image>https://raw.githubusercontent.com/Vidhan31/downmark/v1.4.1/assets/screenshots/settings.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.1" date="2026-12-31">
+      <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.4.1</url>
+      <description>
+        <p>Upgraded gpui-kit to 1.2.0, prepared Flatpak packaging for Flathub with refreshed icons and screenshots, improved Flatpak default-app handling, and switched global instruction directory watching to non-recursive.</p>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-11-28">
       <url type="details">https://github.com/Vidhan31/downmark/releases/tag/v1.4.0</url>
       <description>

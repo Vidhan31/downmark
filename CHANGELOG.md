@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-31
+
+### Changed
+- Upgraded `gpui-kit` from 0.11.0 to 1.2.0 and switched remote image loading to a local `reqwest`-based HTTP client.
+- Prepared Flatpak packaging for Flathub: normalized the Linux app ID to `io.github.vidhan31.Downmark`, updated desktop/AppStream metadata and license installation, refreshed offline Cargo sources, and updated app icons and screenshots.
+- Updated Settings to direct Flatpak users to system settings when setting Downmark as the default Markdown app.
+
+### Fixed
+- Watch global instruction directories non-recursively in the filesystem watcher to avoid unnecessary recursive watches.
+- Report unknown default-app status inside Flatpak sandboxes instead of inspecting the sandboxed `mimeapps.list`.
+
 ## [1.4.0] - 2026-11-28
 
 ### Added
@@ -91,7 +102,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release of Downmark, a fast, native Markdown editor and viewer built with GPUI.
 
-[Unreleased]: https://github.com/Vidhan31/downmark/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/Vidhan31/downmark/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Vidhan31/downmark/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Vidhan31/downmark/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Vidhan31/downmark/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Vidhan31/downmark/compare/v1.2.0...v1.2.1
