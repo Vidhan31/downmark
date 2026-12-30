@@ -14,7 +14,6 @@ use notify::{
 use crate::catalog::{PROJECT_SKILL_CONTAINER_RELS, is_catalog_file, is_noise_or_hidden_dir};
 
 const MAX_PROJECT_WATCH_DEPTH: usize = 8;
-const MAX_GLOBAL_SKILL_WATCH_DEPTH: usize = 5;
 const MAX_SKILL_PACKAGE_DEPTH: usize = 4;
 const MAX_QUEUED_PATHS: usize = 512;
 
@@ -354,6 +353,15 @@ impl DiskWatcher {
 
 /// Computes all directories that should be watched non-recursively for `targets`.
 pub(crate) fn collect_watch_dirs(targets: &WatchTargets) -> WatchDirSet {
+    let global =
+        (targets.global_watch == GlobalWatch::Include).then(crate::catalog::global_watch_dirs);
+    collect_watch_dirs_with_global(targets, global)
+}
+
+fn collect_watch_dirs_with_global(
+    targets: &WatchTargets,
+    global: Option<crate::catalog::GlobalWatchDirs>,
+) -> WatchDirSet {
     let mut set = WatchDirSet::default();
     let mut explored_remaining: HashMap<PathBuf, usize> = HashMap::new();
 
@@ -413,14 +421,13 @@ pub(crate) fn collect_watch_dirs(targets: &WatchTargets) -> WatchDirSet {
         }
     }
 
-    if targets.global_watch == GlobalWatch::Include {
-        let global = crate::catalog::global_watch_dirs();
+    if let Some(global) = global {
         for dir in global.instruction_dirs {
             if dir.is_dir() {
                 let root = canonical_or_owned(&dir);
                 walk_non_noise_dirs(
                     &root,
-                    MAX_GLOBAL_SKILL_WATCH_DEPTH,
+                    0,
                     &mut set.catalog_dirs,
                     &mut set.external_catalog_targets,
                     &mut set.catalog_ancestors,
@@ -1437,6 +1444,87 @@ mod tests {
             dispatch.catalog,
             "expected creating instructions under symlinked .github target to trigger catalog refresh"
         );
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn global_instruction_dirs_are_watched_non_recursively() {
+        let root = unique_temp_dir("global_instruction_dirs_non_recursive");
+        let _ = fs::remove_dir_all(&root);
+        let inst_dir = root.join("config");
+        let unrelated_subdir = inst_dir.join("google-chrome").join("Default");
+        let skills_dir = root.join("skills");
+        let skill_pkg = skills_dir.join("my-skill");
+        let ext_dir = root.join("dotfiles");
+        let ext_agents = ext_dir.join("AGENTS.md");
+        fs::create_dir_all(&unrelated_subdir).unwrap();
+        fs::create_dir_all(&skill_pkg).unwrap();
+        fs::create_dir_all(&ext_dir).unwrap();
+        fs::write(&ext_agents, "# Global rules\n").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&ext_agents, inst_dir.join("AGENTS.md")).unwrap();
+
+        let targets = WatchTargets {
+            open_files: Vec::new(),
+            recent_files: Vec::new(),
+            project_folders: Vec::new(),
+            global_watch: GlobalWatch::Include,
+        };
+        let global = crate::catalog::GlobalWatchDirs {
+            instruction_dirs: vec![inst_dir.clone()],
+            skill_containers: vec![skills_dir],
+            missing_targets: Vec::new(),
+        };
+        let dirs = collect_watch_dirs_with_global(&targets, Some(global));
+
+        let canon_inst = inst_dir.canonicalize().unwrap();
+        let canon_unrelated = unrelated_subdir.canonicalize().unwrap();
+        let canon_skill_pkg = skill_pkg.canonicalize().unwrap();
+        assert!(dirs.catalog_dirs.contains(&canon_inst));
+        assert!(
+            !dirs.catalog_dirs.contains(&canon_unrelated),
+            "subdirectories of global instruction dirs must not be recursively watched"
+        );
+        assert!(
+            !dirs
+                .catalog_dirs
+                .contains(&inst_dir.join("google-chrome").canonicalize().unwrap()),
+            "immediate subdirectories of global instruction dirs must not be watched"
+        );
+        assert!(
+            dirs.catalog_dirs.contains(&canon_skill_pkg),
+            "skill package subdirectories under skill containers must still be watched"
+        );
+        #[cfg(unix)]
+        {
+            let canon_ext_dir = ext_dir.canonicalize().unwrap();
+            let canon_ext_agents = ext_agents.canonicalize().unwrap();
+            assert!(
+                dirs.external_catalog_targets
+                    .get(&canon_ext_dir)
+                    .is_some_and(|targets| targets.contains(&canon_ext_agents)),
+                "direct symlinked instruction file target must remain watched"
+            );
+        }
+
+        let filter = ActiveWatchFilter {
+            open_files: HashSet::new(),
+            recent_files: HashSet::new(),
+            file_parents: dirs.file_parents,
+            catalog_dirs: dirs.catalog_dirs,
+            external_catalog_targets: dirs.external_catalog_targets,
+            catalog_ancestors: dirs.catalog_ancestors,
+            file_ancestors: dirs.file_ancestors,
+            skill_containers: dirs.skill_containers,
+            skill_container_links: dirs.skill_container_links,
+        };
+        let dispatch = classify_event(
+            EventKind::Modify(ModifyKind::Any),
+            &[canon_inst.join("AGENTS.md")],
+            &filter,
+        );
+        assert!(dispatch.catalog);
 
         let _ = fs::remove_dir_all(&root);
     }

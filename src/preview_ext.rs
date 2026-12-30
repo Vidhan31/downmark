@@ -1198,33 +1198,30 @@ mod tests {
         use gpui_kit::AppContext as _;
         cx.update(gpui_kit::init);
         let md = "> [!WARNING]\n> Back up first.\n>\n> - Really.";
-        let (window_handle, _) = cx.update(|cx| {
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_, cx| {
+        let window_handle = cx
+            .add_window(|_, cx| {
+                struct AlertTestRoot {
+                    text: SharedString,
+                    extensions: MarkdownExtensions,
+                }
+                impl gpui_kit::Render for AlertTestRoot {
+                    fn render(
+                        &mut self,
+                        _: &mut Window,
+                        _: &mut gpui_kit::Context<'_, Self>,
+                    ) -> impl IntoElement {
+                        TextView::markdown("alert-test", self.text.clone())
+                            .markdown_extensions(self.extensions.clone())
+                    }
+                }
                 let entity = cx.new(|cx| TextViewState::markdown(md, cx));
                 let extensions = markdown_extensions(&entity, Arc::new(Mutex::new(None)));
-                cx.new(|_| {
-                    struct AlertTestRoot {
-                        text: SharedString,
-                        extensions: MarkdownExtensions,
-                    }
-                    impl gpui_kit::Render for AlertTestRoot {
-                        fn render(
-                            &mut self,
-                            _: &mut Window,
-                            _: &mut gpui_kit::Context<'_, Self>,
-                        ) -> impl IntoElement {
-                            TextView::markdown("alert-test", self.text.clone())
-                                .markdown_extensions(self.extensions.clone())
-                        }
-                    }
-                    AlertTestRoot {
-                        text: md.into(),
-                        extensions,
-                    }
-                })
+                AlertTestRoot {
+                    text: md.into(),
+                    extensions,
+                }
             })
-            .unwrap()
-        });
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             window.draw(cx).clear(cx);
         })
@@ -1298,33 +1295,31 @@ mod tests {
         use gpui_kit::AppContext as _;
         cx.update(gpui_kit::init);
         let md = "| H1 | H2 |\n|---|---|\n| C1 | C2 |";
-        let (window_handle, _) = cx.update(|cx| {
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_, cx| {
+        let window_handle = cx
+            .add_window(|window, cx| {
+                struct TableTestRoot {
+                    text: SharedString,
+                    extensions: MarkdownExtensions,
+                }
+                impl gpui_kit::Render for TableTestRoot {
+                    fn render(
+                        &mut self,
+                        _: &mut Window,
+                        _: &mut gpui_kit::Context<'_, Self>,
+                    ) -> impl IntoElement {
+                        TextView::markdown("table-test", self.text.clone())
+                            .markdown_extensions(self.extensions.clone())
+                    }
+                }
                 let entity = cx.new(|cx| TextViewState::markdown(md, cx));
                 let extensions = markdown_extensions(&entity, Arc::new(Mutex::new(None)));
-                cx.new(|_| {
-                    struct TableTestRoot {
-                        text: SharedString,
-                        extensions: MarkdownExtensions,
-                    }
-                    impl gpui_kit::Render for TableTestRoot {
-                        fn render(
-                            &mut self,
-                            _: &mut Window,
-                            _: &mut gpui_kit::Context<'_, Self>,
-                        ) -> impl IntoElement {
-                            TextView::markdown("table-test", self.text.clone())
-                                .markdown_extensions(self.extensions.clone())
-                        }
-                    }
-                    TableTestRoot {
-                        text: md.into(),
-                        extensions,
-                    }
-                })
+                let view = cx.new(|_| TableTestRoot {
+                    text: md.into(),
+                    extensions,
+                });
+                gpui_kit::base::Root::new(view, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             use gpui_kit::component::WindowExt as _;
             window.draw(cx).clear(cx);

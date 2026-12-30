@@ -244,15 +244,17 @@ mod tests {
     #[gpui_kit::test]
     fn opens_about_dialog(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(crate::themes::AppSettings(
                 crate::settings::Settings::default(),
             ));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_window, cx| {
-                cx.new(|_| TestView)
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let view = cx.new(|_| TestView);
+                gpui_kit::base::Root::new(view, window, cx)
+            })
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             assert!(!window.has_active_dialog(cx));
             open_about(window, cx);
@@ -266,15 +268,17 @@ mod tests {
     #[gpui_kit::test]
     fn opens_confirm_external_link_dialog(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(crate::themes::AppSettings(
                 crate::settings::Settings::default(),
             ));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_window, cx| {
-                cx.new(|_| TestView)
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let view = cx.new(|_| TestView);
+                gpui_kit::base::Root::new(view, window, cx)
+            })
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             assert!(!window.has_active_dialog(cx));
             confirm_external_link("https://example.com".into(), window, cx);
@@ -288,15 +292,17 @@ mod tests {
     #[gpui_kit::test]
     fn opens_confirm_open_file_dialog(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(crate::themes::AppSettings(
                 crate::settings::Settings::default(),
             ));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_window, cx| {
-                cx.new(|_| TestView)
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let view = cx.new(|_| TestView);
+                gpui_kit::base::Root::new(view, window, cx)
+            })
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             assert!(!window.has_active_dialog(cx));
             confirm_open_file(PathBuf::from("test.pdf"), window, cx);

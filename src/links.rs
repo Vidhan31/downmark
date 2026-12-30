@@ -410,25 +410,20 @@ mod tests {
 
     #[gpui_kit::test]
     fn empty_url_builds_empty_view(cx: &mut gpui_kit::TestAppContext) {
-        let _ = cx.update(|cx| {
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_window, cx| {
-                cx.new(|_| {
-                    struct EmptyTestRoot;
-                    impl gpui_kit::Render for EmptyTestRoot {
-                        fn render(
-                            &mut self,
-                            window: &mut Window,
-                            cx: &mut gpui_kit::Context<'_, Self>,
-                        ) -> impl gpui_kit::IntoElement {
-                            let empty = SharedString::from("");
-                            let view = build_tooltip(&empty, None, window, cx);
-                            gpui_kit::div().child(view)
-                        }
-                    }
-                    EmptyTestRoot
-                })
-            })
-            .unwrap()
+        let _ = cx.add_window(|_window, _cx| {
+            struct EmptyTestRoot;
+            impl gpui_kit::Render for EmptyTestRoot {
+                fn render(
+                    &mut self,
+                    window: &mut Window,
+                    cx: &mut gpui_kit::Context<'_, Self>,
+                ) -> impl gpui_kit::IntoElement {
+                    let empty = SharedString::from("");
+                    let view = build_tooltip(&empty, None, window, cx);
+                    gpui_kit::div().child(view)
+                }
+            }
+            EmptyTestRoot
         });
     }
 }
