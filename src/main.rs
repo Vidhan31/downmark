@@ -44,6 +44,7 @@ mod document;
 mod document_view;
 mod fonts;
 mod format;
+mod http_client;
 mod images;
 mod ipc;
 mod links;
@@ -147,7 +148,7 @@ fn main() {
     application.run(move |cx| {
         gpui_kit::init(cx);
         fonts::FontRegistry::init(cx);
-        match reqwest_client::ReqwestClient::user_agent(concat!(
+        match http_client::ReqwestClient::user_agent(concat!(
             "Downmark/",
             env!("CARGO_PKG_VERSION")
         )) {
@@ -319,7 +320,7 @@ fn open_window(
         ..TitleBar::window_options()
     };
 
-    let result = gpui_kit::open_window(options, cx, move |window, cx| {
+    let task = gpui_kit::open_window(options, cx, move |window, cx| {
         themes::apply(Some(window), cx);
         let workspace =
             cx.new(|cx| Workspace::new(files, layout, glance, app_menu_bar, window, cx));
@@ -332,13 +333,16 @@ fn open_window(
         ipc::start_server(handle, weak_ws, cx);
         workspace
     });
-    if let Err(err) = result {
-        #[expect(clippy::print_stderr, reason = "Fatal window initialization error")]
-        {
-            eprintln!("downmark: could not open a window: {err}");
+    cx.spawn(async move |cx| {
+        if let Err(err) = task.await {
+            #[expect(clippy::print_stderr, reason = "Fatal window initialization error")]
+            {
+                eprintln!("downmark: could not open a window: {err}");
+            }
+            cx.update(|app| app.quit());
         }
-        cx.quit();
-    }
+    })
+    .detach();
 }
 
 /// Run `f` in the main window, where dialogs like Settings belong.

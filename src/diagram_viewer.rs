@@ -772,15 +772,17 @@ mod tests {
     #[gpui_kit::test]
     fn opens_diagram_modal_and_closes(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(crate::themes::AppSettings(
                 crate::settings::Settings::default(),
             ));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |_window, cx| {
-                cx.new(|_| TestView)
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let view = cx.new(|_| TestView);
+                gpui_kit::base::Root::new(view, window, cx)
+            })
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             assert!(!window.has_active_dialog(cx));
             open("flowchart TD\nA-->B", "Diagram — test".into(), window, cx);

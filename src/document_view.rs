@@ -2180,22 +2180,23 @@ mod tests {
     fn test_reveal_line_moves_cursor_and_scrolls(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
         let mut doc_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings {
                 layout: Layout::Split,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let mut md = String::new();
                 for i in 1..=50 {
                     _ = writeln!(md, "## Heading {i}\n\nLine {i} content\n");
                 }
-                let doc = cx.new(|cx| DocumentView::new(md, None, LineEnding::Lf, window, cx));
-                doc_entity = Some(doc.clone());
+                let doc = DocumentView::new(md, None, LineEnding::Lf, window, cx);
+                doc_entity = Some(cx.entity());
                 doc
             })
-            .unwrap()
-        });
+            .into();
         let _ = cx.update_window(window_handle, |_, window: &mut gpui_kit::Window, cx| {
             window.draw(cx).clear(cx);
             doc_entity.as_ref().unwrap().update(cx, |doc, cx| {
@@ -2226,18 +2227,19 @@ mod tests {
     fn expands_and_closes_table_overlay(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
         let mut doc_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings::default()));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let table_md = "| A | B |\n|---|---|\n| 1 | 2 |";
                 let doc = cx.new(|cx| {
                     DocumentView::new(table_md.to_string(), None, LineEnding::Lf, window, cx)
                 });
                 doc_entity = Some(doc.clone());
-                doc
+                gpui_kit::base::Root::new(doc, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         cx.update_window(window_handle, |_, window: &mut gpui_kit::Window, cx| {
             use gpui_kit::component::WindowExt as _;
             let table_md = "| A | B |\n|---|---|\n| 1 | 2 |";
@@ -2438,21 +2440,21 @@ mod tests {
     fn find_text_inside_table_reveals_match_without_crash(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
         let mut doc_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings {
                 layout: Layout::Preview,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
-                let md = "# Intro\n\n| Column 1 | Column 2 |\n| --- | --- |\n| Item Alpha | TargetMatch |\n| Item Gamma | Item Delta |\n";
-                let doc = cx.new(|cx| {
-                    DocumentView::new(md.to_string(), None, LineEnding::Lf, window, cx)
-                });
-                doc_entity = Some(doc.clone());
-                doc
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let md = "# Intro\n\n| Column 1 | Column 2 |\n| --- | --- |\n| Item Alpha | TargetMatch |\n| Item Gamma | Item Delta |\n";
+                let doc =
+                    cx.new(|cx| DocumentView::new(md.to_string(), None, LineEnding::Lf, window, cx));
+                doc_entity = Some(doc.clone());
+                gpui_kit::base::Root::new(doc, window, cx)
+            })
+            .into();
         let doc = doc_entity.unwrap();
         cx.update_window(window_handle, |_, window: &mut gpui_kit::Window, cx| {
             doc.update(cx, |doc, cx| {
@@ -2592,18 +2594,17 @@ mod tests {
             }));
         });
         let mut doc_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let md = (0..50).fold(String::new(), |mut acc, i| {
                     let _ = writeln!(acc, "Line {i} hello world");
                     acc
                 });
-                let doc = cx.new(|cx| DocumentView::new(md, None, LineEnding::Lf, window, cx));
-                doc_entity = Some(doc.clone());
+                let doc = DocumentView::new(md, None, LineEnding::Lf, window, cx);
+                doc_entity = Some(cx.entity());
                 doc
             })
-            .unwrap()
-        });
+            .into();
 
         cx.update_window(window_handle, |_, window: &mut gpui_kit::Window, cx| {
             let doc = doc_entity.as_ref().unwrap();
@@ -2670,20 +2671,20 @@ mod tests {
     fn find_bar_toggles_case_whole_word_and_regex_options(cx: &mut gpui_kit::TestAppContext) {
         cx.update(gpui_kit::init);
         let mut doc_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings {
                 layout: Layout::Split,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let md = "Alpha alpha alphabet 123\nalpha 456";
-                let doc = cx
-                    .new(|cx| DocumentView::new(md.to_string(), None, LineEnding::Lf, window, cx));
-                doc_entity = Some(doc.clone());
+                let doc = DocumentView::new(md.to_string(), None, LineEnding::Lf, window, cx);
+                doc_entity = Some(cx.entity());
                 doc
             })
-            .unwrap()
-        });
+            .into();
         let doc = doc_entity.unwrap();
         cx.update_window(window_handle, |_, window: &mut gpui_kit::Window, cx| {
             doc.update(cx, |doc, cx| {

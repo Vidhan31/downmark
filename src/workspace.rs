@@ -4085,14 +4085,16 @@ mod tests {
         let config_dir = TestConfigDir::new("view_table");
         cx.update(gpui_kit::init);
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             let settings = crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
                 ..Default::default()
             };
             cx.set_global(AppSettings(settings));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let app_menu_bar = AppMenuBar::new(cx);
                 let table_md = "| A | B |\n|---|---|\n| 1 | 2 |";
                 let doc = cx.new(|cx| {
@@ -4112,10 +4114,9 @@ mod tests {
                     ws
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         cx.update_window(window_handle, |_, window, cx| {
             use gpui_kit::component::WindowExt as _;
             assert!(!window.has_active_dialog(cx));
@@ -4457,14 +4458,16 @@ mod tests {
             .into_owned();
 
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
                 layout: Layout::Editor,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let saved_doc = cx.new(|cx| {
                     DocumentView::new(
                         "# Saved\n".to_string(),
@@ -4489,10 +4492,9 @@ mod tests {
                     ws
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         let workspace = ws_entity.unwrap();
 
         let shortcut = if cfg!(target_os = "macos") {
@@ -4547,14 +4549,16 @@ mod tests {
             crate::actions::bind_keys(cx);
         });
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             cx.set_global(AppSettings(crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
                 layout: Layout::Editor,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let entity = cx.new(|cx| {
                     let mut ws = Workspace::new_with_config_dir(
                         Vec::new(),
@@ -4583,10 +4587,9 @@ mod tests {
                     ws
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         let workspace = ws_entity.unwrap();
 
         let shortcut = if cfg!(target_os = "macos") {
@@ -4721,22 +4724,21 @@ mod tests {
                 restore_session: false,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
-                let entity = cx.new(|cx| {
-                    Workspace::new_with_config_dir(
-                        Vec::new(),
-                        None,
-                        GlanceStart::Normal,
-                        AppMenuBar::new(cx),
-                        populated_dir.path(),
-                        window,
-                        cx,
-                    )
-                });
-                ws_populated = Some(entity.clone());
-                entity
-            })
-            .unwrap();
+        });
+        let _ = cx.add_window(|window, cx| {
+            let entity = cx.new(|cx| {
+                Workspace::new_with_config_dir(
+                    Vec::new(),
+                    None,
+                    GlanceStart::Normal,
+                    AppMenuBar::new(cx),
+                    populated_dir.path(),
+                    window,
+                    cx,
+                )
+            });
+            ws_populated = Some(entity.clone());
+            gpui_kit::base::Root::new(entity, window, cx)
         });
         ws_populated.unwrap().read_with(cx, |ws, cx| {
             assert_eq!(ws.tabs.len(), 2);
@@ -4758,22 +4760,21 @@ mod tests {
                 restore_session: false,
                 ..Default::default()
             }));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
-                let entity = cx.new(|cx| {
-                    Workspace::new_with_config_dir(
-                        Vec::new(),
-                        None,
-                        GlanceStart::Normal,
-                        AppMenuBar::new(cx),
-                        empty_dir.path(),
-                        window,
-                        cx,
-                    )
-                });
-                ws_empty = Some(entity.clone());
-                entity
-            })
-            .unwrap();
+        });
+        let _ = cx.add_window(|window, cx| {
+            let entity = cx.new(|cx| {
+                Workspace::new_with_config_dir(
+                    Vec::new(),
+                    None,
+                    GlanceStart::Normal,
+                    AppMenuBar::new(cx),
+                    empty_dir.path(),
+                    window,
+                    cx,
+                )
+            });
+            ws_empty = Some(entity.clone());
+            gpui_kit::base::Root::new(entity, window, cx)
         });
         ws_empty.unwrap().read_with(cx, |ws, _cx| {
             assert_eq!(ws.tabs.len(), 1);
@@ -4869,14 +4870,16 @@ mod tests {
         let config_dir = TestConfigDir::new("stale_disk_change");
         cx.update(gpui_kit::init);
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             let settings = crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
                 ..Default::default()
             };
             cx.set_global(AppSettings(settings));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let app_menu_bar = AppMenuBar::new(cx);
                 let entity = cx.new(|cx| {
                     Workspace::new_with_config_dir(
@@ -4893,10 +4896,9 @@ mod tests {
                     )
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         let workspace = ws_entity.unwrap();
         cx.run_until_parked();
 
@@ -4975,7 +4977,7 @@ mod tests {
         let config_dir = TestConfigDir::new("watch_dispatch_prunes_recent");
         cx.update(gpui_kit::init);
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             let settings = crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
@@ -4983,24 +4985,23 @@ mod tests {
                 ..Default::default()
             };
             cx.set_global(AppSettings(settings));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
-                let app_menu_bar = AppMenuBar::new(cx);
-                let entity = cx.new(|cx| {
-                    Workspace::new_with_config_dir(
-                        Vec::new(),
-                        None,
-                        GlanceStart::Normal,
-                        app_menu_bar,
-                        config_dir.path(),
-                        window,
-                        cx,
-                    )
-                });
-                ws_entity = Some(entity.clone());
-                entity
-            })
-            .unwrap()
         });
+        let window_handle = cx
+            .add_window(|window, cx| {
+                let app_menu_bar = AppMenuBar::new(cx);
+                let ws = Workspace::new_with_config_dir(
+                    Vec::new(),
+                    None,
+                    GlanceStart::Normal,
+                    app_menu_bar,
+                    config_dir.path(),
+                    window,
+                    cx,
+                );
+                ws_entity = Some(cx.entity());
+                ws
+            })
+            .into();
         let workspace = ws_entity.unwrap();
         cx.run_until_parked();
 
@@ -5050,14 +5051,16 @@ mod tests {
         let config_dir = TestConfigDir::new("stale_disk_change");
         cx.update(gpui_kit::init);
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             let settings = crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
                 ..Default::default()
             };
             cx.set_global(AppSettings(settings));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let app_menu_bar = AppMenuBar::new(cx);
                 let entity = cx.new(|cx| {
                     Workspace::new_with_config_dir(
@@ -5074,10 +5077,9 @@ mod tests {
                     )
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         let workspace = ws_entity.unwrap();
         cx.run_until_parked();
 
@@ -5140,7 +5142,7 @@ mod tests {
         let config_dir = TestConfigDir::new("unconfirmed_metadata_error");
         cx.update(gpui_kit::init);
         let mut ws_entity = None;
-        let (window_handle, _) = cx.update(|cx| {
+        cx.update(|cx| {
             let settings = crate::settings::Settings {
                 tabs: true,
                 restore_session: false,
@@ -5148,7 +5150,9 @@ mod tests {
                 ..Default::default()
             };
             cx.set_global(AppSettings(settings));
-            gpui_kit::open_window(gpui_kit::WindowOptions::default(), cx, |window, cx| {
+        });
+        let window_handle = cx
+            .add_window(|window, cx| {
                 let app_menu_bar = AppMenuBar::new(cx);
                 let entity = cx.new(|cx| {
                     Workspace::new_with_config_dir(
@@ -5165,10 +5169,9 @@ mod tests {
                     )
                 });
                 ws_entity = Some(entity.clone());
-                entity
+                gpui_kit::base::Root::new(entity, window, cx)
             })
-            .unwrap()
-        });
+            .into();
         let workspace = ws_entity.unwrap();
         cx.run_until_parked();
 
